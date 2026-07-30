@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXO Infra — Organização Técnica de Redes em Condomínios</title>
+<meta name="description" content="Remoção de fiação morta, ancoragem técnica e adequação estética de redes telefônicas e de fibra em condomínios. Solicite uma vistoria técnica.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --navy-deep:#0A0F1C;
+  --navy-mid:#101830;
+  --slate:#1C2740;
+  --slate-soft:#26324D;
+  --line:#2E3B5A;
+  --blue:#3B82F6;
+  --blue-deep:#1E3A8A;
+  --green:#22C55E;
+  --green-deep:#15803D;
+  --orange:#F97316;
+  --paper:#F5F7FA;
+  --paper-dim:#E7EBF1;
+  --ink:#0F172A;
+  --ink-soft:#475569;
+  --mono:#64748B;
+  --white:#FFFFFF;
+  --radius:14px;
+  --font-display:'Space Grotesk',sans-serif;
+  --font-body:'Inter',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+  --maxw:1180px;
+}
+
+*,*::before,*::after{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+  *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;}
+}
+body{
+  margin:0;
+  font-family:var(--font-body);
+  background:var(--paper);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img{max-width:100%;display:block;}
+button{font-family:inherit;cursor:pointer;}
+a{color:inherit;}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px;}
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+}
+.eyebrow::before{
+  content:'';
+  width:7px;height:7px;border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 0 3px rgba(34,197,94,.18);
+}
+
+/* ===== Conduit spine (signature structural element) ===== */
+.conduit{
+  position:fixed;
+  left:calc((100vw - var(--maxw))/2 + 4px);
+  top:0;
+  bottom:0;
+  width:1px;
+  background:linear-gradient(to bottom, transparent, var(--line) 6%, var(--line) 94%, transparent);
+  z-index:1;
+  pointer-events:none;
+}
+@media (max-width:1240px){.conduit{left:24px;}}
+@media (max-width:860px){.conduit{display:none;}}
+.node{
+  position:absolute;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:9px;height:9px;
+  border-radius:50%;
+  background:var(--navy-deep);
+  border:2px solid var(--mono);
+}
+.node span{
+  position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;
+  color:var(--mono);white-space:nowrap;
+}
+.node.on{border-color:var(--green);}
+.node.on span{color:var(--green-deep);}
+
+/* ===== NAV ===== */
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(10,15,28,.92);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px;}
+.logo{
+  font-family:var(--font-display);font-weight:700;font-size:19px;color:var(--white);
+  letter-spacing:.02em;display:flex;align-items:center;gap:9px;
+}
+.logo em{color:var(--green);font-style:normal;}
+.logo svg{flex:0 0 auto;}
+.nav-links{display:flex;align-items:center;gap:34px;list-style:none;margin:0;padding:0;}
+.nav-links a{
+  font-size:14.5px;color:#C6CEDD;text-decoration:none;font-weight:500;
+  transition:color .15s;
+}
+.nav-links a:hover{color:var(--white);}
+.nav-cta{
+  background:var(--green);color:#06210F;font-weight:700;font-size:14px;
+  padding:11px 20px;border-radius:9px;border:none;text-decoration:none;
+  display:inline-block;transition:background .15s, transform .15s;
+}
+.nav-cta:hover{background:#2FD968;transform:translateY(-1px);}
+.burger{display:none;background:none;border:none;padding:8px;}
+.burger span{display:block;width:22px;height:2px;background:var(--white);margin:5px 0;border-radius:2px;}
+@media (max-width:860px){
+  .nav-links,.nav .nav-cta{display:none;}
+  .burger{display:block;}
+  .nav-links.open{
+    display:flex;flex-direction:column;position:absolute;top:72px;left:0;right:0;
+    background:var(--navy-deep);padding:20px 28px 26px;gap:18px;border-bottom:1px solid var(--line);
+  }
+  .nav-links.open a{font-size:16px;}
+  .nav-cta.open{display:inline-block;margin:0 28px 24px;position:absolute;top:calc(72px + 200px);}
+}
+
+/* ===== HERO ===== */
+.hero{
+  position:relative;
+  background:radial-gradient(ellipse at 78% 15%, #142149 0%, var(--navy-deep) 55%);
+  color:var(--white);
+  padding:96px 0 120px;
+  overflow:hidden;
+}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;}
+.hero-copy .eyebrow{color:var(--green);margin-bottom:22px;}
+.hero h1{
+  font-family:var(--font-display);
+  font-size:clamp(34px,4.6vw,58px);
+  line-height:1.05;
+  font-weight:700;
+  margin:0 0 22px;
+  letter-spacing:-.01em;
+}
+.hero h1 .hl{color:var(--orange);}
+.hero p.lead{
+  font-size:18px;line-height:1.6;color:#B6C0D6;max-width:520px;margin:0 0 34px;
+}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
+.btn{
+  font-weight:700;font-size:15.5px;padding:15px 26px;border-radius:10px;border:none;
+  display:inline-flex;align-items:center;gap:9px;text-decoration:none;transition:transform .15s, box-shadow .15s, background .15s;
+}
+.btn-primary{background:var(--green);color:#06210F;box-shadow:0 10px 30px -8px rgba(34,197,94,.55);}
+.btn-primary:hover{background:#2FD968;transform:translateY(-2px);}
+.btn-ghost{background:transparent;color:var(--white);border:1px solid rgba(255,255,255,.25);}
+.btn-ghost:hover{border-color:rgba(255,255,255,.6);}
+.hero-stats{display:flex;gap:34px;margin-top:52px;flex-wrap:wrap;}
+.hero-stats div{border-left:2px solid var(--line);padding-left:14px;}
+.hero-stats b{display:block;font-family:var(--font-display);font-size:26px;color:var(--white);}
+.hero-stats span{font-family:var(--font-mono);font-size:11.5px;color:#8FA0C2;letter-spacing:.04em;}
+
+/* Cable art */
+.cable-art{position:relative;height:420px;}
+.cable-art svg{width:100%;height:100%;}
+.tangle path{fill:none;stroke-width:2.4;opacity:.85;}
+.tangle{animation:settle 1.8s cubic-bezier(.22,1,.36,1) forwards;}
+@keyframes settle{
+  0%{ transform-origin:center; }
+}
+.readout{
+  position:absolute;bottom:14px;left:14px;
+  font-family:var(--font-mono);font-size:11px;color:#7C8AAE;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);
+  padding:8px 12px;border-radius:8px;line-height:1.6;
+}
+.readout b{color:var(--green);}
+
+/* ===== SERVICES ===== */
+.section{padding:104px 0;}
+.section-head{max-width:640px;margin:0 0 56px;}
+.section-head .eyebrow{color:var(--green-deep);margin-bottom:16px;}
+.section-head h2{
+  font-family:var(--font-display);font-weight:700;font-size:clamp(28px,3.4vw,40px);
+  line-height:1.15;margin:0 0 14px;color:var(--ink);
+}
+.section-head p{font-size:16.5px;color:var(--ink-soft);line-height:1.65;margin:0;}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+.card{
+  background:var(--white);border:1px solid var(--paper-dim);border-radius:var(--radius);
+  padding:32px 26px;position:relative;overflow:hidden;
+  transition:transform .2s, box-shadow .2s;
+  opacity:0;transform:translateY(18px);
+}
+.card.show{opacity:1;transform:translateY(0);transition:transform .5s ease, box-shadow .2s;}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px -18px rgba(15,23,42,.25);}
+.card .tag{
+  font-family:var(--font-mono);font-size:11px;color:var(--mono);letter-spacing:.08em;
+  margin-bottom:18px;display:block;
+}
+.card .icon{
+  width:46px;height:46px;border-radius:11px;background:var(--navy-deep);
+  display:flex;align-items:center;justify-content:center;margin-bottom:20px;
+}
+.card .icon svg{width:22px;height:22px;stroke:var(--green);}
+.card h3{font-family:var(--font-display);font-size:19.5px;margin:0 0 10px;color:var(--ink);}
+.card p{font-size:14.8px;color:var(--ink-soft);line-height:1.6;margin:0;}
+.card::after{
+  content:'';position:absolute;right:-30px;top:-30px;width:110px;height:110px;
+  border-radius:50%;background:radial-gradient(circle, rgba(59,130,246,.08), transparent 70%);
+}
+@media (max-width:900px){.cards{grid-template-columns:1fr;}}
+
+/* ===== BEFORE/AFTER ===== */
+.ba-wrap{background:var(--navy-deep);}
+.ba-wrap .section-head h2, .ba-wrap .section-head p{color:var(--white);}
+.ba-wrap .section-head p{color:#B6C0D6;}
+.ba-wrap .eyebrow{color:var(--green);}
+.slider{
+  position:relative;max-width:920px;margin:0 auto;
+  border-radius:var(--radius);overflow:hidden;
+  border:1px solid var(--line);
+  aspect-ratio:16/9;
+  user-select:none;
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.6);
+}
+.slider .layer{position:absolute;inset:0;}
+.slider .layer svg{width:100%;height:100%;}
+.slider .after-layer{clip-path:inset(0 calc(100% - var(--pos,50%)) 0 0);}
+.slider .label{
+  position:absolute;top:16px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;
+  padding:6px 11px;border-radius:6px;background:rgba(10,15,28,.75);color:#fff;border:1px solid var(--line);
+}
+.slider .label.before{left:16px;}
+.slider .label.after{right:16px;}
+.slider .handle{
+  position:absolute;top:0;bottom:0;left:var(--pos,50%);
+  width:0;transform:translateX(-1px);
+  pointer-events:none;
+}
+.slider .handle::before{content:'';position:absolute;top:0;bottom:0;left:0;width:2px;background:var(--white);box-shadow:0 0 0 1px rgba(0,0,0,.3);}
+.slider .grip{
+  position:absolute;top:50%;left:0;transform:translate(-50%,-50%);
+  width:42px;height:42px;border-radius:50%;background:var(--white);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35);
+  pointer-events:none;
+}
+.slider .grip svg{width:18px;height:18px;stroke:var(--navy-deep);}
+.slider input[type=range]{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;
+  opacity:0;cursor:ew-resize;appearance:none;-webkit-appearance:none;
+}
+.slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:42px;height:42px;}
+.ba-caption{
+  max-width:920px;margin:22px auto 0;display:flex;justify-content:space-between;
+  font-family:var(--font-mono);font-size:12px;color:#7C8AAE;flex-wrap:wrap;gap:8px;
+}
+
+/* ===== FORM ===== */
+.form-wrap{background:var(--paper);}
+.form-shell{
+  max-width:760px;margin:0 auto;background:var(--white);border-radius:20px;
+  border:1px solid var(--paper-dim);box-shadow:0 30px 70px -40px rgba(15,23,42,.35);
+  overflow:hidden;
+}
+.form-top{background:var(--navy-deep);color:#fff;padding:30px 34px;}
+.form-top h3{font-family:var(--font-display);font-size:22px;margin:0 0 6px;}
+.form-top p{margin:0;color:#B6C0D6;font-size:14px;}
+.steps{display:flex;gap:8px;padding:22px 34px 0;}
+.step-dot{
+  flex:1;height:4px;border-radius:3px;background:var(--paper-dim);position:relative;overflow:hidden;
+}
+.step-dot::after{
+  content:'';position:absolute;inset:0;background:var(--green);
+  transform:scaleX(0);transform-origin:left;transition:transform .3s;
+}
+.step-dot.done::after,.step-dot.active::after{transform:scaleX(1);}
+.step-labels{display:flex;justify-content:space-between;padding:8px 34px 0;font-family:var(--font-mono);font-size:10.5px;color:var(--mono);letter-spacing:.05em;}
+.step-labels span.current{color:var(--green-deep);font-weight:600;}
+
+.form-body{padding:30px 34px 34px;}
+.fstep{display:none;}
+.fstep.active{display:block;animation:fadein .35s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.fstep h4{font-family:var(--font-display);font-size:18px;margin:0 0 18px;color:var(--ink);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+.field{margin-bottom:16px;}
+.field label{
+  display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px;
+}
+.field label .opt{font-weight:400;color:var(--mono);font-size:11.5px;}
+.field input,.field select,.field textarea{
+  width:100%;padding:12px 13px;border:1.5px solid var(--paper-dim);border-radius:9px;
+  font-family:var(--font-body);font-size:14.5px;color:var(--ink);background:var(--paper);
+  transition:border-color .15s, background .15s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--blue);background:var(--white);
+}
+.field.error input,.field.error select{border-color:var(--orange);background:#FFF6EE;}
+.field .err-msg{display:none;color:var(--orange);font-size:12px;margin-top:5px;font-family:var(--font-mono);}
+.field.error .err-msg{display:block;}
+@media (max-width:600px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+.geo-btn{
+  display:inline-flex;align-items:center;gap:8px;background:var(--slate);color:#fff;
+  border:none;padding:11px 16px;border-radius:9px;font-size:13.5px;font-weight:600;margin-bottom:20px;
+}
+.geo-btn svg{width:16px;height:16px;stroke:var(--green);}
+.geo-btn:hover{background:var(--navy-deep);}
+.geo-status{font-family:var(--font-mono);font-size:12px;color:var(--green-deep);margin:-10px 0 20px;display:none;}
+.geo-status.show{display:block;}
+.geo-status.err{color:var(--orange);}
+
+.upload-zone{
+  border:2px dashed var(--paper-dim);border-radius:12px;padding:30px 20px;text-align:center;
+  background:var(--paper);cursor:pointer;transition:border-color .15s, background .15s;
+}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--blue);background:#EFF4FF;}
+.upload-zone svg{width:30px;height:30px;stroke:var(--mono);margin-bottom:10px;}
+.upload-zone p{margin:0;font-size:14px;color:var(--ink-soft);}
+.upload-zone span{display:block;font-family:var(--font-mono);font-size:11.5px;color:var(--mono);margin-top:6px;}
+.file-list{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;}
+.file-list li{
+  position:relative;background:var(--paper);border:1px solid var(--paper-dim);border-radius:10px;
+  overflow:hidden;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
+}
+.file-list li img{width:100%;height:100%;object-fit:cover;}
+.file-list li .thumb-fallback{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;text-align:center;}
+.file-list li .thumb-fallback svg{width:22px;height:22px;stroke:var(--blue);}
+.file-list li .thumb-fallback span{font-size:10.5px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.file-list li .fsize{
+  position:absolute;left:5px;bottom:5px;background:rgba(10,15,28,.72);color:#fff;
+  font-family:var(--font-mono);font-size:10px;padding:2px 6px;border-radius:5px;
+}
+.file-list li button{
+  position:absolute;top:5px;right:5px;background:rgba(10,15,28,.72);border:none;color:#fff;
+  width:22px;height:22px;border-radius:50%;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;
+}
+.file-list li button:hover{background:var(--orange);}
+
+.consent{
+  display:flex;gap:12px;align-items:flex-start;background:var(--paper);border:1px solid var(--paper-dim);
+  border-radius:10px;padding:16px;margin:24px 0 8px;
+}
+.consent input{margin-top:3px;width:17px;height:17px;flex:0 0 auto;}
+.consent label{font-size:13px;color:var(--ink-soft);line-height:1.55;}
+.review-box{background:var(--paper);border:1px solid var(--paper-dim);border-radius:10px;padding:18px 20px;margin-bottom:20px;}
+.review-box dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:13.5px;}
+.review-box dt{font-family:var(--font-mono);color:var(--mono);font-size:11.5px;letter-spacing:.03em;}
+.review-box dd{margin:0;color:var(--ink);font-weight:500;}
+.submit-error{
+  display:none;background:#FFF6EE;border:1px solid var(--orange);color:#9A3412;
+  font-size:13px;padding:12px 14px;border-radius:9px;margin-top:18px;
+}
+.submit-error.show{display:block;}
+
+.fnav{display:flex;justify-content:space-between;align-items:center;margin-top:26px;gap:12px;}
+.fnav .btn-back{
+  background:none;border:1.5px solid var(--paper-dim);color:var(--ink-soft);padding:12px 20px;
+  border-radius:9px;font-weight:600;font-size:14px;
+}
+.fnav .btn-back:disabled{opacity:0;pointer-events:none;}
+.fnav .btn-next{background:var(--blue);color:#fff;padding:13px 26px;border:none;border-radius:9px;font-weight:700;font-size:14.5px;box-shadow:0 10px 26px -10px rgba(59,130,246,.6);}
+.fnav .btn-next:hover{background:#2563EB;}
+.fnav .btn-submit{background:var(--green);color:#06210F;padding:13px 26px;border:none;border-radius:9px;font-weight:700;font-size:14.5px;box-shadow:0 10px 26px -10px rgba(34,197,94,.6);}
+.fnav .btn-submit:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;}
+
+.success{display:none;padding:56px 34px;text-align:center;}
+.success.show{display:block;animation:fadein .4s ease;}
+.success .ring{
+  width:64px;height:64px;border-radius:50%;background:#DCFCE7;margin:0 auto 20px;
+  display:flex;align-items:center;justify-content:center;
+}
+.success .ring svg{width:30px;height:30px;stroke:var(--green-deep);}
+.success h3{font-family:var(--font-display);font-size:22px;margin:0 0 10px;}
+.success p{color:var(--ink-soft);font-size:14.5px;max-width:420px;margin:0 auto 18px;line-height:1.6;}
+.success .proto{
+  font-family:var(--font-mono);background:var(--paper);border:1px solid var(--paper-dim);
+  display:inline-block;padding:9px 16px;border-radius:8px;font-size:13.5px;color:var(--green-deep);font-weight:600;
+}
+
+/* ===== FOOTER ===== */
+footer{background:var(--navy-deep);color:#8FA0C2;padding:56px 0 30px;}
+.foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:40px;margin-bottom:40px;}
+.foot-grid h5{color:#fff;font-family:var(--font-display);font-size:15px;margin:0 0 14px;}
+.foot-grid p, .foot-grid li{font-size:13.5px;line-height:1.8;}
+.foot-grid ul{list-style:none;padding:0;margin:0;}
+.foot-bottom{
+  border-top:1px solid var(--line);padding-top:22px;display:flex;justify-content:space-between;
+  font-family:var(--font-mono);font-size:11.5px;flex-wrap:wrap;gap:10px;
+}
+@media (max-width:760px){.foot-grid{grid-template-columns:1fr;}}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr;}.cable-art{height:280px;order:-1;}}
+@media (max-width:600px){.grid3{grid-template-columns:1fr;}.section{padding:72px 0;}.hero{padding:64px 0 80px;}}
+
+:focus-visible{outline:2.5px solid var(--blue);outline-offset:2px;}
+</style>
+
+<!-- ============================================================
+     FIREBASE — configuração do projeto
+     Troque os valores abaixo pelos dados do SEU projeto Firebase
+     (Firebase Console → Configurações do projeto → Seus apps → SDK).
+     Esses valores NÃO são secretos (são de uso público no navegador);
+     a segurança real vem das regras do Firestore/Storage — veja as
+     regras sugeridas nos comentários do final deste arquivo.
+     ============================================================ -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAZN-1E2MpiKl9TQeUtHfbmBU729Dk5VbQ",
+    authDomain: "margestch.firebaseapp.com",
+    projectId: "margestch",
+    storageBucket: "margestch.firebasestorage.app",
+    messagingSenderId: "68222331424",
+    appId: "1:68222331424:web:17b102bc69bed9c58caa45"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+
+  var authReady = new Promise(function(resolve, reject){
+    onAuthStateChanged(auth, function(user){
+      if(user){ resolve(user); }
+    }, reject);
+    signInAnonymously(auth).catch(reject);
+  });
+
+  async function uploadAnexos(files, protocolo, onProgress){
+    var uploaded = [];
+    for(var i = 0; i < files.length; i++){
+      var f = files[i];
+      var path = 'solicitacoes/' + protocolo + '/' + Date.now() + '-' + f.name;
+      var fileRef = ref(storage, path);
+      await uploadBytes(fileRef, f);
+      var url = await getDownloadURL(fileRef);
+      uploaded.push({ nome: f.name, tipo: f.type, tamanho: f.size, url: url });
+      if(onProgress) onProgress(i + 1, files.length);
+    }
+    return uploaded;
+  }
+
+  async function enviarSolicitacao(dados, files, onProgress){
+    await authReady;
+    var protocolo = 'NEXO-' + Date.now().toString().slice(-8);
+    var anexos = files.length ? await uploadAnexos(files, protocolo, onProgress) : [];
+    await addDoc(collection(db, 'solicitacoes'), {
+      protocolo: protocolo,
+      nome: dados.nome,
+      telefone: dados.telefone,
+      motivo: dados.motivo,
+      estado: dados.estado,
+      cidade: dados.cidade,
+      bairro: dados.bairro,
+      rua: dados.rua,
+      numero: dados.numero,
+      complemento: dados.complemento,
+      lat: dados.lat || null,
+      lng: dados.lng || null,
+      anexos: anexos,
+      status: 'novo',
+      criadoEm: serverTimestamp()
+    });
+    return protocolo;
+  }
+
+  // Exposto para o script principal (não-módulo) usar
+  window.NEXO_FIREBASE = { enviarSolicitacao: enviarSolicitacao };
+</script>
+
+<!--
+============================================================
+REGRAS SUGERIDAS (configure no Firebase Console antes de usar
+em produção — sem regras, o banco fica aberto ou fechado demais):
+
+// Firestore Rules
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /solicitacoes/{docId} {
+      allow create: if request.auth != null
+        && request.resource.data.nome is string
+        && request.resource.data.telefone is string;
+      allow read, update, delete: if false; // só leitura via Console/backend
+    }
+  }
+}
+
+// Storage Rules
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /solicitacoes/{protocolo}/{fileName} {
+      allow write: if request.auth != null
+        && request.resource.size < 25 * 1024 * 1024;
+      allow read: if false;
+    }
+  }
+}
+============================================================
+-->
+</head>
+<body>
+
+<div class="conduit" aria-hidden="true">
+  <div class="node on" style="top:6%"><span>PT-01 · CHEGADA</span></div>
+  <div class="node" style="top:34%"><span>PT-02 · SERVIÇOS</span></div>
+  <div class="node" style="top:60%"><span>PT-03 · REFERÊNCIA</span></div>
+  <div class="node" style="top:86%"><span>PT-04 · SOLICITAÇÃO</span></div>
+</div>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="logo">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg>
+      NEXO<em>Infra</em>
+    </div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#servicos">Serviços</a></li>
+      <li><a href="#antes-depois">Antes &amp; Depois</a></li>
+      <li><a href="#orcamento">Solicitar Vistoria</a></li>
+    </ul>
+    <a href="#orcamento" class="nav-cta">Pedir Orçamento</a>
+    <button class="burger" id="burgerBtn" aria-label="Abrir menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="topo">
+    <div class="wrap">
+      <div class="hero-copy">
+        <span class="eyebrow">Infraestrutura de Telecom para Condomínios</span>
+        <h1>Valorize seu condomínio e elimine o risco da <span class="hl">fiação morta</span> e desordenada</h1>
+        <p class="lead">Removemos cabos em desuso, reorganizamos redes telefônicas e de fibra em shafts e fachadas, e devolvemos ao seu prédio a aparência — e a segurança — de uma instalação profissional.</p>
+        <div class="hero-actions">
+          <a href="#orcamento" class="btn btn-primary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#06210F" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            Solicitar vistoria técnica
+          </a>
+          <a href="#antes-depois" class="btn btn-ghost">Ver resultado real</a>
+        </div>
+        <div class="hero-stats">
+          <div><b>100%</b><span>FIAÇÃO ATIVA MAPEADA</span></div>
+          <div><b>0</b><span>CABOS SEM USO REMANESCENTES</span></div>
+          <div><b>&lt; 48h</b><span>RESPOSTA APÓS VISTORIA</span></div>
+        </div>
+      </div>
+      <div class="cable-art" aria-hidden="true">
+        <svg viewBox="0 0 400 380" class="tangle">
+          <path d="M40 40 C 120 90, 60 150, 150 130 S 260 60, 210 180 S 340 220, 260 300 S 120 340, 180 260" stroke="#3B82F6"/>
+          <path d="M60 80 C 140 40, 90 200, 200 160 S 300 300, 220 260 S 80 200, 140 320" stroke="#F97316"/>
+          <path d="M100 30 C 60 140, 220 100, 160 220 S 320 180, 280 320 S 100 360, 60 300" stroke="#94A3B8"/>
+          <path d="M300 40 C 220 100, 340 150, 240 200 S 120 260, 200 340" stroke="#22C55E" opacity="0.6"/>
+        </svg>
+        <div class="readout">STATUS: <b>REDE NÃO CONFORME</b><br>RECOMENDAÇÃO: ORDENAMENTO TÉCNICO</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="section" id="servicos">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">O que fazemos</span>
+        <h2>Três frentes técnicas para uma fachada limpa e uma rede segura</h2>
+        <p>Cada intervenção é executada por técnicos especializados, sem interromper os serviços ativos de telefonia, internet ou TV dos moradores.</p>
+      </div>
+      <div class="cards">
+        <div class="card"><span class="tag">SERV-01 · REMOÇÃO</span>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+          <h3>Remoção de fiação morta</h3>
+          <p>Identificamos e retiramos cabos de operadoras já desativadas ou sem uso, que acumulam peso, poeira e poluição visual em fachadas e shafts.</p>
+        </div>
+        <div class="card"><span class="tag">SERV-02 · ANCORAGEM</span>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16M4 12h10M4 7h16"/></svg></div>
+          <h3>Ordenamento e ancoragem técnica</h3>
+          <p>Organizamos redes telefônicas e de fibra ativas em feixes identificados, fixados com pontos de ancoragem adequados, seguindo boas práticas de instalação.</p>
+        </div>
+        <div class="card"><span class="tag">SERV-03 · ADEQUAÇÃO</span>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg></div>
+          <h3>Adequação em shafts e fachadas</h3>
+          <p>Alinhamento e padronização de percursos em áreas comuns, shafts e fachadas — preparando o condomínio para reformas, pinturas e notificações de segurança.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEFORE/AFTER -->
+  <section class="section ba-wrap" id="antes-depois">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Referência visual</span>
+        <h2>Arraste para comparar</h2>
+        <p>O mesmo trecho de fachada, antes e depois da adequação técnica da rede.</p>
+      </div>
+      <div class="slider" id="baSlider" style="--pos:50%">
+        <div class="layer before-layer">
+          <svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="225" fill="#1C2740"/>
+            <g fill="none" stroke-width="2.2" opacity="0.9">
+              <path d="M10 20 C 80 60, 40 110, 130 90 S 240 30, 190 140 S 330 160, 260 210" stroke="#94A3B8"/>
+              <path d="M30 60 C 110 20, 60 160, 170 130 S 280 220, 200 200" stroke="#F97316"/>
+              <path d="M70 10 C 30 110, 190 80, 130 180 S 300 140, 260 220" stroke="#3B82F6"/>
+              <path d="M280 20 C 200 80, 320 120, 220 160 S 100 200, 180 215" stroke="#22C55E" opacity="0.7"/>
+              <path d="M340 30 C 300 90, 380 100, 300 170 S 200 190, 250 40" stroke="#64748B"/>
+            </g>
+          </svg>
+        </div>
+        <div class="layer after-layer">
+          <svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="225" fill="#101830"/>
+            <g stroke-width="2.4" stroke-linecap="round">
+              <line x1="20" y1="40" x2="380" y2="40" stroke="#3B82F6"/>
+              <line x1="20" y1="60" x2="380" y2="60" stroke="#22C55E"/>
+              <line x1="20" y1="80" x2="380" y2="80" stroke="#94A3B8"/>
+              <line x1="20" y1="100" x2="380" y2="100" stroke="#F97316" opacity="0.85"/>
+              <line x1="20" y1="120" x2="380" y2="120" stroke="#3B82F6" opacity="0.6"/>
+            </g>
+            <g fill="#0A0F1C" stroke="#3B4A6B">
+              <rect x="60" y="28" width="10" height="104" rx="2"/>
+              <rect x="180" y="28" width="10" height="104" rx="2"/>
+              <rect x="300" y="28" width="10" height="104" rx="2"/>
+            </g>
+          </svg>
+        </div>
+        <div class="label before">ANTES</div>
+        <div class="label after">DEPOIS</div>
+        <div class="handle"><div class="grip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg></div></div>
+        <input type="range" min="0" max="100" value="50" id="baRange" aria-label="Comparar antes e depois">
+      </div>
+      <div class="ba-caption">
+        <span>REGISTRO: SHAFT-TELEFONIA · BLOCO A</span>
+        <span>CONDIÇÃO ANTERIOR → CONFORME NBR 14039 / BOAS PRÁTICAS</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORM -->
+  <section class="section form-wrap" id="orcamento">
+    <div class="wrap">
+      <div class="section-head" style="margin-left:auto;margin-right:auto;text-align:center;">
+        <span class="eyebrow" style="justify-content:center;">Solicitação</span>
+        <h2>Peça sua vistoria técnica</h2>
+        <p style="margin:0 auto;">Preencha os dados abaixo. Nossa equipe retorna com um diagnóstico e proposta em até 48 horas úteis.</p>
+      </div>
+
+      <div class="form-shell">
+        <div class="form-top">
+          <h3 id="formTitle">Etapa 1 de 4 — Responsável</h3>
+          <p>Todas as informações são usadas exclusivamente para elaboração da sua proposta.</p>
+        </div>
+        <div class="steps">
+          <div class="step-dot active" data-dot="1"></div>
+          <div class="step-dot" data-dot="2"></div>
+          <div class="step-dot" data-dot="3"></div>
+          <div class="step-dot" data-dot="4"></div>
+        </div>
+        <div class="step-labels">
+          <span class="current">Responsável</span><span>Endereço</span><span>Fotos</span><span>Revisão</span>
+        </div>
+
+        <form class="form-body" id="orcForm" novalidate>
+          <!-- STEP 1 -->
+          <div class="fstep active" data-step="1">
+            <h4>Quem é o responsável pela solicitação?</h4>
+            <div class="field" id="f-nome">
+              <label for="nome">Nome completo</label>
+              <input type="text" id="nome" name="nome" autocomplete="name" placeholder="Ex: Maria Souza">
+              <span class="err-msg">Informe o nome completo.</span>
+            </div>
+            <div class="grid2">
+              <div class="field" id="f-telefone">
+                <label for="telefone">Telefone / WhatsApp</label>
+                <input type="tel" id="telefone" name="telefone" inputmode="numeric" placeholder="(11) 91234-5678" maxlength="16">
+                <span class="err-msg">Informe um telefone válido com DDD.</span>
+              </div>
+              <div class="field" id="f-motivo">
+                <label for="motivo">Motivo da solicitação</label>
+                <select id="motivo" name="motivo">
+                  <option value="">Selecione…</option>
+                  <option>Fiação solta / perigosa</option>
+                  <option>Poluição visual / estética</option>
+                  <option>Reforma / pintura do prédio</option>
+                  <option>Notificação / segurança</option>
+                  <option>Outros</option>
+                </select>
+                <span class="err-msg">Selecione um motivo.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="fstep" data-step="2">
+            <h4>Onde fica o condomínio?</h4>
+            <button type="button" class="geo-btn" id="geoBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+              Usar minha localização atual
+            </button>
+            <div class="geo-status" id="geoStatus"></div>
+            <div class="grid2">
+              <div class="field" id="f-estado">
+                <label for="estado">Estado</label>
+                <input type="text" id="estado" name="estado" placeholder="SP">
+                <span class="err-msg">Informe o estado.</span>
+              </div>
+              <div class="field" id="f-cidade">
+                <label for="cidade">Cidade</label>
+                <input type="text" id="cidade" name="cidade" placeholder="São Paulo">
+                <span class="err-msg">Informe a cidade.</span>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="field" id="f-bairro">
+                <label for="bairro">Bairro</label>
+                <input type="text" id="bairro" name="bairro" placeholder="Pinheiros">
+                <span class="err-msg">Informe o bairro.</span>
+              </div>
+              <div class="field" id="f-rua">
+                <label for="rua">Rua / Avenida</label>
+                <input type="text" id="rua" name="rua" placeholder="Av. Brasil">
+                <span class="err-msg">Informe o logradouro.</span>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="field" id="f-numero">
+                <label for="numero">Número / Porta</label>
+                <input type="text" id="numero" name="numero" placeholder="1200">
+                <span class="err-msg">Informe o número.</span>
+              </div>
+              <div class="field">
+                <label for="complemento">Complemento <span class="opt">(bloco / torre — opcional)</span></label>
+                <input type="text" id="complemento" name="complemento" placeholder="Bloco B, Torre 2">
+              </div>
+            </div>
+            <input type="hidden" id="lat" name="lat">
+            <input type="hidden" id="lng" name="lng">
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="fstep" data-step="3">
+            <h4>Relatório fotográfico</h4>
+            <div class="field">
+              <label>Fotos ou vídeos da fiação atual <span class="opt">(opcional, mas recomendado)</span></label>
+              <div class="upload-zone" id="uploadZone">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+                <p><strong>Clique para anexar</strong> ou arraste arquivos aqui</p>
+                <span>IMAGENS E VÍDEOS · MÚLTIPLOS ARQUIVOS</span>
+                <input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
+              </div>
+              <ul class="file-list" id="fileList"></ul>
+            </div>
+          </div>
+
+          <!-- STEP 4 -->
+          <div class="fstep" data-step="4">
+            <h4>Revisão da solicitação</h4>
+            <div class="review-box" id="reviewBox">
+              <dl id="reviewList"></dl>
+            </div>
+            <div class="consent">
+              <input type="checkbox" id="lgpd" name="lgpd">
+              <label for="lgpd">Autorizo o tratamento dos meus dados pessoais, exclusivamente para elaboração da proposta técnica e contato relativo a esta solicitação, em conformidade com a LGPD (Lei nº 13.709/2018).</label>
+            </div>
+          </div>
+
+          <div class="submit-error" id="submitError"></div>
+          <div class="fnav">
+            <button type="button" class="btn-back" id="btnBack">← Voltar</button>
+            <button type="button" class="btn-next" id="btnNext">Próximo →</button>
+            <button type="submit" class="btn-submit" id="btnSubmit" style="display:none;" disabled>Enviar solicitação</button>
+          </div>
+        </form>
+
+        <div class="success" id="successBox">
+          <div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <h3>Solicitação recebida</h3>
+          <p>Sua vistoria técnica foi registrada. Nossa equipe entrará em contato pelo telefone informado em até 48 horas úteis com o diagnóstico e a proposta.</p>
+          <span class="proto" id="protoNum">PROTOCOLO: NEXO-000000</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h5>NEXO Infra</h5>
+        <p>Organização técnica, remoção de fiação morta e adequação estética de redes telefônicas e de fibra em condomínios e edifícios comerciais.</p>
+      </div>
+      <div>
+        <h5>Serviço</h5>
+        <ul>
+          <li><a href="#servicos">Remoção de fiação morta</a></li>
+          <li><a href="#servicos">Ancoragem técnica</a></li>
+          <li><a href="#orcamento">Solicitar vistoria</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Atendimento</h5>
+        <ul>
+          <li>Síndicos e administradoras</li>
+          <li>Segunda a sexta, 8h–18h</li>
+          <li>Resposta em até 48h úteis</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 NEXO INFRA · TODOS OS DIREITOS RESERVADOS</span>
+      <span>DADOS TRATADOS CONFORME LGPD</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // ---------- Nav mobile ----------
+  var burger = document.getElementById('burgerBtn');
+  var links = document.getElementById('navLinks');
+  burger.addEventListener('click', function(){
+    var open = links.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open ? 'true':'false');
+  });
+  document.querySelectorAll('.nav-links a').forEach(function(a){
+    a.addEventListener('click', function(){ links.classList.remove('open'); });
+  });
+
+  // ---------- Scroll reveal ----------
+  var reveal = document.querySelectorAll('.card');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('show'); io.unobserve(en.target); }
+      });
+    },{threshold:.2});
+    reveal.forEach(function(c){ io.observe(c); });
+  } else {
+    reveal.forEach(function(c){ c.classList.add('show'); });
+  }
+
+  // ---------- Before/After slider ----------
+  var slider = document.getElementById('baSlider');
+  var range = document.getElementById('baRange');
+  function setPos(v){ slider.style.setProperty('--pos', v + '%'); }
+  range.addEventListener('input', function(){ setPos(this.value); });
+
+  // ---------- Phone mask ----------
+  var tel = document.getElementById('telefone');
+  tel.addEventListener('input', function(){
+    var d = this.value.replace(/\D/g,'').slice(0,11);
+    var out = d;
+    if(d.length > 10){ out = '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7,11); }
+    else if(d.length > 6){ out = '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6,10); }
+    else if(d.length > 2){ out = '('+d.slice(0,2)+') '+d.slice(2); }
+    else if(d.length > 0){ out = '('+d; }
+    this.value = out;
+  });
+
+  // ---------- Geolocation + reverse geocode ----------
+  var geoBtn = document.getElementById('geoBtn');
+  var geoStatus = document.getElementById('geoStatus');
+  geoBtn.addEventListener('click', function(){
+    if(!('geolocation' in navigator)){
+      geoStatus.textContent = 'Geolocalização não suportada neste navegador.';
+      geoStatus.className = 'geo-status show err';
+      return;
+    }
+    geoStatus.textContent = 'Obtendo localização…';
+    geoStatus.className = 'geo-status show';
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var lat = pos.coords.latitude, lng = pos.coords.longitude;
+      document.getElementById('lat').value = lat;
+      document.getElementById('lng').value = lng;
+      fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat='+lat+'&lon='+lng+'&addressdetails=1')
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+          var a = data.address || {};
+          if(a.state) document.getElementById('estado').value = a.state;
+          if(a.city || a.town || a.municipality) document.getElementById('cidade').value = a.city || a.town || a.municipality;
+          if(a.suburb || a.neighbourhood) document.getElementById('bairro').value = a.suburb || a.neighbourhood;
+          if(a.road) document.getElementById('rua').value = a.road;
+          if(a.house_number) document.getElementById('numero').value = a.house_number;
+          geoStatus.textContent = 'Localização detectada e campos preenchidos. Confira e ajuste se necessário.';
+          geoStatus.className = 'geo-status show';
+        })
+        .catch(function(){
+          geoStatus.textContent = 'Coordenadas obtidas, mas não foi possível preencher o endereço automaticamente. Preencha manualmente.';
+          geoStatus.className = 'geo-status show err';
+        });
+    }, function(err){
+      geoStatus.textContent = 'Não foi possível obter sua localização (' + err.message + '). Preencha o endereço manualmente.';
+      geoStatus.className = 'geo-status show err';
+    });
+  });
+
+  // ---------- File upload ----------
+  var zone = document.getElementById('uploadZone');
+  var input = document.getElementById('fileInput');
+  var list = document.getElementById('fileList');
+  var files = [];
+
+  zone.addEventListener('click', function(){ input.click(); });
+  zone.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ input.click(); } });
+  zone.setAttribute('tabindex','0');
+  ['dragover'].forEach(function(evt){
+    zone.addEventListener(evt, function(e){ e.preventDefault(); zone.classList.add('drag'); });
+  });
+  ['dragleave','drop'].forEach(function(evt){
+    zone.addEventListener(evt, function(e){ e.preventDefault(); zone.classList.remove('drag'); });
+  });
+  zone.addEventListener('drop', function(e){
+    addFiles(e.dataTransfer.files);
+  });
+  input.addEventListener('change', function(){ addFiles(input.files); input.value=''; });
+
+  function addFiles(fileListObj){
+    Array.prototype.forEach.call(fileListObj, function(f){ files.push(f); });
+    renderFiles();
+  }
+  function fmtSize(bytes){
+    if(bytes < 1024*1024) return (bytes/1024).toFixed(0)+' KB';
+    return (bytes/(1024*1024)).toFixed(1)+' MB';
+  }
+  var thumbUrls = [];
+  function revokeThumbs(){
+    thumbUrls.forEach(function(u){ URL.revokeObjectURL(u); });
+    thumbUrls = [];
+  }
+  function renderFiles(){
+    revokeThumbs();
+    list.innerHTML = '';
+    files.forEach(function(f, idx){
+      var li = document.createElement('li');
+
+      if(f.type.indexOf('image/') === 0){
+        var url = URL.createObjectURL(f);
+        thumbUrls.push(url);
+        var img = document.createElement('img');
+        img.src = url;
+        img.alt = f.name;
+        li.appendChild(img);
+      } else if(f.type.indexOf('video/') === 0){
+        var vurl = URL.createObjectURL(f);
+        thumbUrls.push(vurl);
+        var vid = document.createElement('video');
+        vid.src = vurl;
+        vid.muted = true;
+        vid.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+        li.appendChild(vid);
+        var play = document.createElement('div');
+        play.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,15,28,.28);pointer-events:none;';
+        play.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M8 5v14l11-7z"/></svg>';
+        li.appendChild(play);
+      } else {
+        var fb = document.createElement('div');
+        fb.className = 'thumb-fallback';
+        fb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg><span>'+f.name+'</span>';
+        li.appendChild(fb);
+      }
+
+      var size = document.createElement('span');
+      size.className = 'fsize';
+      size.textContent = fmtSize(f.size);
+      li.appendChild(size);
+
+      var btn = document.createElement('button');
+      btn.type='button'; btn.innerHTML='✕'; btn.setAttribute('aria-label','Remover '+f.name);
+      btn.addEventListener('click', function(){ files.splice(idx,1); renderFiles(); });
+      li.appendChild(btn);
+
+      list.appendChild(li);
+    });
+  }
+
+  // ---------- Multi-step form ----------
+  var stepsTotal = 4;
+  var current = 1;
+  var form = document.getElementById('orcForm');
+  var dots = document.querySelectorAll('.step-dot');
+  var labelSpans = document.querySelectorAll('.step-labels span');
+  var formTitle = document.getElementById('formTitle');
+  var btnBack = document.getElementById('btnBack');
+  var btnNext = document.getElementById('btnNext');
+  var btnSubmit = document.getElementById('btnSubmit');
+  var lgpd = document.getElementById('lgpd');
+
+  var titles = {
+    1:'Etapa 1 de 4 — Responsável',
+    2:'Etapa 2 de 4 — Endereço do condomínio',
+    3:'Etapa 3 de 4 — Relatório fotográfico',
+    4:'Etapa 4 de 4 — Revisão e envio'
+  };
+
+  var requiredByStep = {
+    1: ['nome','telefone','motivo'],
+    2: ['estado','cidade','bairro','rua','numero'],
+    3: [],
+    4: []
+  };
+
+  function showStep(n){
+    document.querySelectorAll('.fstep').forEach(function(s){
+      s.classList.toggle('active', Number(s.dataset.step) === n);
+    });
+    dots.forEach(function(d){
+      var dn = Number(d.dataset.dot);
+      d.classList.toggle('active', dn === n);
+      d.classList.toggle('done', dn < n);
+    });
+    labelSpans.forEach(function(l, i){ l.classList.toggle('current', i === n-1); });
+    formTitle.textContent = titles[n];
+    btnBack.disabled = (n === 1);
+    btnNext.style.display = (n === stepsTotal) ? 'none' : 'inline-flex';
+    btnSubmit.style.display = (n === stepsTotal) ? 'inline-flex' : 'none';
+    if(n === 4){ buildReview(); }
+    current = n;
+  }
+
+  function validateField(id){
+    var el = document.getElementById(id);
+    var fieldWrap = document.getElementById('f-'+id);
+    var valid = el.value.trim().length > 0;
+    if(id === 'telefone'){
+      valid = el.value.replace(/\D/g,'').length >= 10;
+    }
+    if(fieldWrap){
+      fieldWrap.classList.toggle('error', !valid);
+    }
+    return valid;
+  }
+
+  function validateStep(n){
+    var ok = true;
+    requiredByStep[n].forEach(function(id){
+      if(!validateField(id)) ok = false;
+    });
+    return ok;
+  }
+
+  // live validation
+  ['nome','telefone','motivo','estado','cidade','bairro','rua','numero'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el){
+      el.addEventListener('blur', function(){ validateField(id); });
+      el.addEventListener('input', function(){
+        var wrap = document.getElementById('f-'+id);
+        if(wrap && wrap.classList.contains('error')) validateField(id);
+      });
+    }
+  });
+
+  btnNext.addEventListener('click', function(){
+    if(validateStep(current)){
+      showStep(Math.min(current+1, stepsTotal));
+      document.querySelector('.form-shell').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  });
+  btnBack.addEventListener('click', function(){
+    showStep(Math.max(current-1, 1));
+  });
+
+  lgpd.addEventListener('change', function(){
+    btnSubmit.disabled = !lgpd.checked;
+  });
+
+  function val(id){ var e = document.getElementById(id); return e ? e.value.trim() : ''; }
+
+  function buildReview(){
+    var reviewList = document.getElementById('reviewList');
+    var addr = [val('rua'), val('numero')].filter(Boolean).join(', ');
+    var addr2 = [val('bairro'), val('cidade')+'/'+val('estado')].filter(Boolean).join(' — ');
+    var rows = [
+      ['RESPONSÁVEL', val('nome') || '—'],
+      ['TELEFONE', val('telefone') || '—'],
+      ['MOTIVO', val('motivo') || '—'],
+      ['ENDEREÇO', addr || '—'],
+      ['REFERÊNCIA', addr2 || '—'],
+      ['COMPLEMENTO', val('complemento') || '—'],
+      ['ANEXOS', files.length + ' arquivo(s)']
+    ];
+    reviewList.innerHTML = rows.map(function(r){
+      return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>';
+    }).join('');
+  }
+
+  var submitError = document.getElementById('submitError');
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!validateStep(1) || !validateStep(2)) return;
+    if(!lgpd.checked) return;
+    if(!window.NEXO_FIREBASE){
+      submitError.textContent = 'Erro ao conectar ao servidor. Recarregue a página e tente novamente.';
+      submitError.classList.add('show');
+      return;
+    }
+
+    submitError.classList.remove('show');
+    btnSubmit.disabled = true;
+    btnBack.disabled = true;
+    var originalLabel = btnSubmit.textContent;
+    btnSubmit.textContent = 'Enviando…';
+
+    var dados = {
+      nome: val('nome'), telefone: val('telefone'), motivo: val('motivo'),
+      estado: val('estado'), cidade: val('cidade'), bairro: val('bairro'),
+      rua: val('rua'), numero: val('numero'), complemento: val('complemento'),
+      lat: document.getElementById('lat').value, lng: document.getElementById('lng').value
+    };
+
+    window.NEXO_FIREBASE.enviarSolicitacao(dados, files, function(done, total){
+      btnSubmit.textContent = 'Enviando anexos ' + done + '/' + total + '…';
+    }).then(function(protocolo){
+      document.getElementById('protoNum').textContent = 'PROTOCOLO: ' + protocolo;
+      form.style.display = 'none';
+      document.getElementById('successBox').classList.add('show');
+    }).catch(function(err){
+      console.error('Falha ao enviar solicitação:', err);
+      submitError.textContent = 'Não foi possível enviar sua solicitação agora. Verifique sua conexão e tente novamente.';
+      submitError.classList.add('show');
+      btnSubmit.disabled = false;
+      btnBack.disabled = false;
+      btnSubmit.textContent = originalLabel;
+    });
+  });
+
+  showStep(1);
+})();
+</script>
+</body>
+</html>
