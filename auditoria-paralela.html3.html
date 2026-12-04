@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CH Geladas — Auditoria Paralela</title>
+<style>
+:root{--bg:#f1f6f7;--sf:#fff;--ink:#10242b;--mut:#587078;--ac:#0b7a8a;--ln:#d5e1e4;--ok:#17713f;--okb:#e1f3e8;--wn:#8f5b00;--wnb:#fcefcf;--bd:#b32d24;--bdb:#fbe3e0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1519;--sf:#132228;--ink:#e6f0f2;--mut:#8da6ad;--ac:#4cc3d3;--ln:#25383f;--ok:#5dd592;--okb:#143323;--wn:#f0b84d;--wnb:#3a2c0e;--bd:#ff8c82;--bdb:#3d1916}}
+:root[data-theme="dark"]{--bg:#0b1519;--sf:#132228;--ink:#e6f0f2;--mut:#8da6ad;--ac:#4cc3d3;--ln:#25383f;--ok:#5dd592;--okb:#143323;--wn:#f0b84d;--wnb:#3a2c0e;--bd:#ff8c82;--bdb:#3d1916}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--sf);z-index:10}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--sf);border-bottom:1px solid var(--ln);padding:8px 12px}
+.top .r{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.top h1{font-size:17px;margin:0}
+.top small{color:var(--mut)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;min-height:44px;width:100%}
+textarea{min-height:110px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.wrap{max-width:720px;margin:0 auto;padding:12px 12px 190px}
+.btn{min-height:44px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:10px;padding:0 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+.btn.sm{min-height:36px;padding:0 10px;font-size:14px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 8px}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 4px;border-bottom:1px solid var(--ln)}
+.row:last-child{border-bottom:0}
+.nm{min-width:0;flex:1}.nm b{display:block;overflow-wrap:anywhere}.nm small{color:var(--mut)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty span{min-width:34px;text-align:center;font-weight:700;font-size:18px;color:var(--mut)}.qty span.on{color:var(--ac)}
+.sq{width:46px;height:46px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:24px;cursor:pointer}
+.sq.pl{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:13px;background:var(--bg);color:var(--mut)}
+.tag.ok{background:var(--okb);color:var(--ok)}.tag.wn{background:var(--wnb);color:var(--wn)}.tag.bd{background:var(--bdb);color:var(--bd)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--bg);border-radius:10px;padding:10px}.kpi small{color:var(--mut);display:block}.kpi b{font-size:18px}
+.neg{color:var(--bd)}.pos{color:var(--ok)}
+.chips{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+.chip{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font:inherit;cursor:pointer}
+.chip.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.empty{padding:18px;text-align:center;color:var(--mut)}
+.lbl{display:block;margin:8px 0 4px;color:var(--mut);font-size:14px}
+.cartbar{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));background:var(--sf);border-top:1px solid var(--ln);padding:8px 12px;display:flex;gap:8px;align-items:center;z-index:8}
+.cartbar .t{flex:1}.cartbar .t b{font-size:18px}
+.nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);background:var(--sf);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px);z-index:9}
+.nav button{height:60px;border:0;background:none;color:var(--mut);font:inherit;font-size:12px;cursor:pointer}
+.nav button span{display:block;font-size:20px}
+.nav button.on{color:var(--ac);font-weight:700}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 62px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none}
+#toast.on{opacity:1}
+.warn{background:var(--wnb);color:var(--wn);padding:8px 12px;border-radius:10px;margin-bottom:12px;font-size:14px}
+.hide{display:none}
+@media print{.nav,.cartbar,.top .btn,body::before{display:none}.sec{display:block!important}}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 12px 24px}
+.qin{width:56px;min-height:46px;text-align:center;font-weight:700;font-size:18px;padding:4px}
+.note{color:var(--mut);font-size:13px;margin:10px 0 0}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<header class="top">
+  <div class="r">
+    <div><h1>CH Geladas · Auditoria paralela</h1><small id="sub"></small></div>
+    <button class="btn sm hide" id="undo" data-a="undo"></button>
+  </div>
+  <div style="margin-top:6px"><input id="dt" type="date" aria-label="Data do movimento"></div>
+</header>
+
+<main class="wrap">
+  <div id="bk" class="warn hide">Faça um backup: abra Resumo e toque em “Gerar backup”.</div>
+
+  <section class="sec" id="s-vendas">
+    <input id="vq" type="search" placeholder="Buscar produto (ex: heineken)" aria-label="Buscar produto">
+    <div class="card" style="margin-top:12px;padding:4px 8px"><div id="vlist"></div></div>
+  </section>
+
+  <section class="sec hide" id="s-entrada">
+    <div class="card">
+      <h2>Entrada de mercadoria</h2>
+      <input id="eq" type="search" placeholder="Buscar produto que chegou" aria-label="Buscar produto">
+      <div id="elist"></div>
+      <div id="eform" class="hide">
+        <p><b id="ename"></b></p>
+        <div class="grid">
+          <div><label class="lbl" for="eqty">Quantidade (un)</label><input id="eqty" inputmode="numeric"></div>
+          <div><label class="lbl" for="ecost">Custo por unidade (R$)</label><input id="ecost" inputmode="decimal"></div>
+        </div>
+        <label class="lbl"><input type="checkbox" id="ecash" style="width:auto;min-height:0"> Paguei com dinheiro do caixa</label>
+        <button class="btn pri" style="width:100%;margin-top:10px" data-a="entrada">Registrar entrada</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec hide" id="s-contagem">
+    <div class="chips" id="cchips">
+      <button class="chip on" data-a="cf" data-v="all">Todos</button>
+      <button class="chip" data-a="cf" data-v="un">Não contados</button>
+      <button class="chip" data-a="cf" data-v="dv">Divergentes</button>
+    </div>
+    <input id="cq" type="search" placeholder="Buscar produto" aria-label="Buscar produto">
+    <div class="card" style="margin-top:12px;padding:4px 8px"><div id="clist"></div></div>
+    <button class="btn" data-a="zero" style="width:100%">Zerar contagem</button>
+  </section>
+
+  <section class="sec hide" id="s-caixa">
+    <div class="card">
+      <h2>Lançar no caixa</h2>
+      <div class="grid">
+        <div><label class="lbl" for="ck">Tipo</label><select id="ck"><option value="troco">Troco (entrou)</option><option value="sangria">Sangria (saiu)</option><option value="despesa">Despesa (saiu)</option></select></div>
+        <div><label class="lbl" for="cv">Valor (R$)</label><input id="cv" inputmode="decimal"></div>
+      </div>
+      <label class="lbl" for="cn">Observação</label><input id="cn" placeholder="Opcional">
+      <button class="btn pri" style="width:100%;margin-top:10px" data-a="caixa">Lançar</button>
+    </div>
+    <div class="card"><h2>Caixa do dia</h2><div id="cxsum"></div>
+      <label class="lbl" for="cact">Dinheiro contado no caixa (R$)</label><input id="cact" inputmode="decimal">
+      <p id="cdiff" style="font-weight:700"></p></div>
+    <div class="card"><h2>Lançamentos do dia</h2><div id="cxlist"></div></div>
+  </section>
+
+  <section class="sec hide" id="s-resumo">
+    <div class="card"><h2>Estoque</h2><div class="grid" id="k1"></div></div>
+    <div class="card"><h2>Vendas</h2><div class="grid" id="k2"></div></div>
+    <div class="card"><h2>Relatório</h2>
+      <div class="chips" id="rchips"><button class="chip on" data-a="rp" data-v="dia">Dia</button><button class="chip" data-a="rp" data-v="sem">Semana</button><button class="chip" data-a="rp" data-v="mes">Mês</button></div>
+      <p id="rper" style="margin:0 0 8px;color:var(--mut);font-size:14px"></p>
+      <div class="grid" id="rk"></div>
+      <h2 style="margin-top:14px">Mais vendidos</h2><div id="rtop"></div>
+      <h2 style="margin-top:14px">Por dia</h2><div id="rdays"></div>
+      <button class="btn" style="width:100%;margin-top:10px" data-a="rcopy">Copiar relatório</button>
+    </div>
+    <div class="card"><h2>Produtos</h2>
+      <p style="margin:0 0 8px;color:var(--mut);font-size:14px">Colar uma lista, uma linha por produto: <b>Nome;preço;custo;estoque</b>. Se o nome já existe, só preço e custo são atualizados.</p>
+      <textarea id="imp" placeholder="Heineken 330ml;7,50;5,20;48"></textarea>
+      <button class="btn pri" style="width:100%;margin:8px 0" data-a="import">Importar lista</button>
+      <details><summary class="btn sm" style="display:inline-flex;align-items:center">Cadastrar um produto</summary>
+        <label class="lbl" for="pn">Nome</label><input id="pn">
+        <div class="grid"><div><label class="lbl" for="pp">Preço venda</label><input id="pp" inputmode="decimal"></div><div><label class="lbl" for="pc">Custo</label><input id="pc" inputmode="decimal"></div></div>
+        <label class="lbl" for="pb">Estoque inicial (un)</label><input id="pb" inputmode="numeric">
+        <button class="btn pri" style="width:100%;margin-top:10px" data-a="addp">Salvar produto</button>
+      </details>
+    </div>
+    <div class="card"><h2>Backup</h2>
+      <p style="margin:0 0 8px;color:var(--mut);font-size:14px">Os dados ficam só neste aparelho. Gere o backup, copie o texto e guarde no WhatsApp ou e-mail.</p>
+      <div class="grid"><button class="btn pri" data-a="bkp">Gerar backup</button><button class="btn" data-a="rest">Restaurar</button></div>
+      <textarea id="bkt" style="margin-top:8px" placeholder="O backup aparece aqui. Para restaurar, cole o texto aqui."></textarea>
+      <button class="btn" style="width:100%;margin-top:8px" onclick="window.print()">Imprimir resumo</button>
+    </div>
+  </section>
+  <section class="sec hide" id="s-editar">
+    <div class="chips"><button class="chip on" data-a="ef" data-v="prod">Produtos</button><button class="chip" data-a="ef" data-v="mov">Movimentos</button></div>
+    <input id="xq" type="search" placeholder="Buscar" aria-label="Buscar">
+    <div class="card" style="margin-top:12px;padding:4px 8px"><div id="xlist"></div></div>
+  </section>
+</main>
+<div id="modal" class="hide"></div>
+
+<div class="cartbar" id="cartbar">
+  <div class="t"><small id="cu">0 itens</small><br><b id="ct">R$ 0,00</b></div>
+  <button class="btn" data-a="clear">Limpar</button>
+  <button class="btn pri" data-a="sell">Confirmar baixa</button>
+</div>
+
+<nav class="nav" aria-label="Seções">
+  <button data-go="vendas" class="on"><span>🛒</span>Vendas</button>
+  <button data-go="entrada"><span>📦</span>Entrada</button>
+  <button data-go="contagem"><span>✅</span>Contagem</button>
+  <button data-go="caixa"><span>💵</span>Caixa</button>
+  <button data-go="editar"><span>✏️</span>Editar</button>
+  <button data-go="resumo"><span>📊</span>Resumo</button>
+</nav>
+
+<script>
+const K="chg_auditoria_v1";
+let S={products:[],moves:[],counts:{},cashActual:{},lastBackup:0};
+let tab="vendas",cart={},cf="all",pick=null,undoTimer=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const brl=n=>(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const num=v=>{let s=String(v).trim();if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");const n=parseFloat(s);return isNaN(n)?0:n};
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const day=()=>$("dt").value||today();
+const uid=()=>"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+function persist(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function save(){persist();toast("Salvo ✓")}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1400)}
+function twoTap(b,fn){
+  if(b.dataset.armed){clearTimeout(b._t);b.textContent=b.dataset.old;delete b.dataset.armed;fn();return}
+  b.dataset.armed=1;b.dataset.old=b.textContent;b.textContent="Toque de novo para confirmar";
+  b._t=setTimeout(()=>{b.textContent=b.dataset.old;delete b.dataset.armed},3000);
+}
+
+function stock(){const m={};S.products.forEach(p=>m[p.id]=p.base);S.moves.forEach(x=>{if(x.t==="venda")m[x.p]-=x.q;else if(x.t==="entrada")m[x.p]+=x.q});return m}
+function cash(d){const r={vendas:0,troco:0,sangria:0,despesa:0,compras:0};S.moves.forEach(x=>{if(x.d!==d)return;if(x.t==="venda")r.vendas+=x.v;else if(x.t==="troco")r.troco+=x.v;else if(x.t==="sangria")r.sangria+=x.v;else if(x.t==="despesa")r.despesa+=x.v;else if(x.t==="entrada"&&x.cash)r.compras+=x.v});r.exp=r.vendas+r.troco-r.sangria-r.despesa-r.compras;return r}
+const pById=id=>S.products.find(p=>p.id===id);
+
+function go(t){tab=t;document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("hide",s.id!=="s-"+t));
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===t));
+  $("cartbar").classList.toggle("hide",t!=="vendas");render();window.scrollTo(0,0)}
+
+function render(){
+  const d=day(),c=cash(d);
+  $("sub").textContent="Hoje: "+brl(c.vendas)+" em vendas";
+  const old=S.moves.length&&Date.now()-S.lastBackup>864e5;$("bk").classList.toggle("hide",!old);
+  const ub=$("undo"),last=S.moves[S.moves.length-1];
+  if(last){const n=S.moves.filter(x=>x.b===last.b).length;ub.textContent="↶ Desfazer último ("+last.t+", "+n+" item"+(n>1?"s":"")+")";ub.classList.remove("hide")}else ub.classList.add("hide");
+  ({vendas:rVendas,entrada:rEntrada,contagem:rContagem,caixa:rCaixa,resumo:rResumo,editar:rEditar})[tab]();
+}
+
+function rVendas(){
+  const q=norm($("vq").value),st=stock();
+  if(!S.products.length){$("vlist").innerHTML='<div class="empty">Nenhum produto cadastrado.<br><br><button class="btn pri" data-go="resumo">Importar produtos</button></div>'}
+  else $("vlist").innerHTML=S.products.filter(p=>!q||norm(p.name).includes(q)).map(p=>{const n=cart[p.id]||0,s=st[p.id];
+    return `<div class="row"><div class="nm"><b>${esc(p.name)}</b><small>${brl(p.price)} · estoque <span class="${s<=0?"neg":""}">${s}</span></small></div><div class="qty"><button class="sq" data-a="dec" data-id="${p.id}" aria-label="Tirar um">−</button><input class="qin" data-id="${p.id}" inputmode="numeric" value="${n}" onfocus="this.select()" aria-label="Quantidade"><button class="sq pl" data-a="inc" data-id="${p.id}" aria-label="Adicionar um">+</button></div></div>`}).join("")||'<div class="empty">Nada encontrado.</div>';
+  cartBar();
+}
+function cartBar(){let u=0,t=0;for(const id in cart){const p=pById(id);if(p){u+=cart[id];t+=cart[id]*p.price}}
+  $("cu").textContent=u+" un na baixa";$("ct").textContent=brl(t)}
+
+function rEntrada(){
+  const q=norm($("eq").value);
+  $("elist").innerHTML=q?S.products.filter(p=>norm(p.name).includes(q)).slice(0,8).map(p=>`<div class="row"><div class="nm"><b>${esc(p.name)}</b></div><button class="btn sm" data-a="pick" data-id="${p.id}">Escolher</button></div>`).join("")||'<div class="empty">Nada encontrado.</div>':"";
+}
+
+function diffHtml(p,e,c){
+  if(c===undefined)return '<span class="tag">não contado</span>';
+  const d=c-e;if(d===0)return '<span class="tag ok">confere</span>';
+  return `<span class="tag ${Math.abs(d)<=2?"wn":"bd"}">${d>0?"+":""}${d} un · ${brl(d*p.price)}</span>`}
+function rContagem(){
+  const q=norm($("cq").value),st=stock();
+  document.querySelectorAll("#cchips .chip").forEach(b=>b.classList.toggle("on",b.dataset.v===cf));
+  const list=S.products.filter(p=>{if(q&&!norm(p.name).includes(q))return false;const c=S.counts[p.id];
+    if(cf==="un")return c===undefined;if(cf==="dv")return c!==undefined&&c!==st[p.id];return true});
+  $("clist").innerHTML=list.map(p=>{const e=st[p.id],c=S.counts[p.id];
+    return `<div class="row"><div class="nm"><b>${esc(p.name)}</b><small>Esperado: ${e}</small><div id="d-${p.id}">${diffHtml(p,e,c)}</div></div><div class="qty"><input class="cin" id="i-${p.id}" data-id="${p.id}" inputmode="numeric" style="width:70px;text-align:center" value="${c===undefined?"":c}" aria-label="Contado"><button class="btn sm" data-a="ok" data-id="${p.id}">Confere</button></div></div>`}).join("")||'<div class="empty">Nenhum produto neste filtro.</div>';
+}
+
+function rCaixa(){
+  const d=day(),c=cash(d);
+  const L=(a,v,s)=>`<div class="row"><span>${a}</span><b class="${s||""}">${brl(v)}</b></div>`;
+  $("cxsum").innerHTML=L("Vendas",c.vendas)+L("+ Troco",c.troco)+L("− Sangria",c.sangria)+L("− Despesa",c.despesa)+L("− Compras pagas do caixa",c.compras)+L("= Esperado no caixa",c.exp);
+  const a=S.cashActual[d];$("cact").value=a===undefined?"":String(a).replace(".",",");cashDiff();
+  const mv=S.moves.filter(x=>x.d===d&&(x.t==="troco"||x.t==="sangria"||x.t==="despesa"));
+  $("cxlist").innerHTML=mv.map(x=>`<div class="row"><span>${x.t}${x.n?" · "+esc(x.n):""}</span><span><b>${brl(x.v)}</b> <button class="btn sm" data-a="edm" data-i="${S.moves.indexOf(x)}">Editar</button></span></div>`).join("")||'<div class="empty">Sem lançamentos de troco, sangria ou despesa.</div>';
+}
+function cashDiff(){const d=day(),a=S.cashActual[d],e=$("cdiff");
+  if(a===undefined){e.textContent="Informe o dinheiro contado para ver a diferença.";e.className="";return}
+  const df=a-cash(d).exp;e.textContent=df===0?"Caixa confere ✓":(df>0?"Sobra de ":"Falta de ")+brl(Math.abs(df));e.className=df===0?"pos":df>0?"pos":"neg"}
+
+let rp="dia",rtxt="";
+const fmtD=s=>s.slice(8)+"/"+s.slice(5,7);
+function range(){
+  const d=day(),[y,m,dd]=d.split("-").map(Number);
+  if(rp==="dia")return[d,d,"Dia "+fmtD(d)+"/"+y];
+  if(rp==="mes"){const last=new Date(y,m,0).getDate();return[y+"-"+pad(m)+"-01",y+"-"+pad(m)+"-"+pad(last),"Mês "+pad(m)+"/"+y]}
+  const w=(new Date(y,m-1,dd).getDay()+6)%7,iso=x=>x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate());
+  const s=iso(new Date(y,m-1,dd-w)),e=iso(new Date(y,m-1,dd-w+6));
+  return[s,e,"Semana de "+fmtD(s)+" a "+fmtD(e)+" (seg a dom)"];
+}
+function rReport(){
+  document.querySelectorAll("#rchips .chip").forEach(b=>b.classList.toggle("on",b.dataset.v===rp));
+  const[a,b,lbl]=range();$("rper").textContent=lbl;
+  let v=0,u=0,cmv=0,ent=0,tr=0,sg=0,dp=0;const top={},days={};
+  S.moves.forEach(x=>{if(x.d<a||x.d>b)return;const dd=days[x.d]||(days[x.d]={v:0,u:0});
+    if(x.t==="venda"){const p=pById(x.p);v+=x.v;u+=x.q;cmv+=x.q*(p?p.cost:0);dd.v+=x.v;dd.u+=x.q;top[x.p]=(top[x.p]||0)+x.q}
+    else if(x.t==="entrada")ent+=x.v;else if(x.t==="troco")tr+=x.v;else if(x.t==="sangria")sg+=x.v;else if(x.t==="despesa")dp+=x.v});
+  const lucro=v-cmv;
+  $("rk").innerHTML=kp("Vendas",brl(v))+kp("Unidades",u+" un")+kp("Custo das vendas",brl(cmv))+kp("Lucro bruto",brl(lucro),lucro<0?"neg":"pos")+kp("Compras (entradas)",brl(ent))+kp("Despesas",brl(dp))+kp("Sangrias",brl(sg))+kp("Trocos",brl(tr));
+  const tp=Object.keys(top).sort((i,j)=>top[j]-top[i]).slice(0,5);
+  $("rtop").innerHTML=tp.map(i=>{const p=pById(i);return `<div class="row"><span>${p?esc(p.name):"Produto removido"}</span><b>${top[i]} un</b></div>`}).join("")||'<div class="empty">Sem vendas no período.</div>';
+  const ds=Object.keys(days).sort();
+  $("rdays").innerHTML=ds.map(k=>`<div class="row"><span>${fmtD(k)}</span><span>${days[k].u} un</span><b>${brl(days[k].v)}</b></div>`).join("")||'<div class="empty">Sem movimentos no período.</div>';
+  rtxt="CH Geladas · "+lbl+"\nVendas: "+brl(v)+" ("+u+" un)\nCusto das vendas: "+brl(cmv)+"\nLucro bruto: "+brl(lucro)+"\nCompras: "+brl(ent)+"\nDespesas: "+brl(dp)+"\nSangrias: "+brl(sg)+"\nTrocos: "+brl(tr)
+    +(tp.length?"\nMais vendidos: "+tp.map(i=>{const p=pById(i);return (p?p.name:"?")+" ("+top[i]+")"}).join(", "):"");
+}
+function kp(a,b,cls){return `<div class="kpi"><small>${a}</small><b class="${cls||""}">${b}</b></div>`}
+function rResumo(){rReport();
+  const st=stock();let ts=0,tc=0,n=0,dv=0,ds=0,dc=0;
+  S.products.forEach(p=>{const e=st[p.id];ts+=e*p.price;tc+=e*p.cost;const c=S.counts[p.id];if(c!==undefined){n++;const x=c-e;if(x)dv++;ds+=x*p.price;dc+=x*p.cost}});
+  const sg=ds<0?"neg":ds>0?"pos":"";
+  $("k1").innerHTML=kp("Estoque teórico (venda)",brl(ts))+kp("Estoque teórico (custo)",brl(tc))+kp("Contados",n+" de "+S.products.length)+kp("Divergentes",dv,dv?"neg":"")+kp("Quebra/sobra (venda)",brl(ds),sg)+kp("Quebra/sobra (custo)",brl(dc),sg);
+  let v=0,u=0;S.moves.forEach(x=>{if(x.t==="venda"){v+=x.v;u+=x.q}});const c=cash(day());
+  $("k2").innerHTML=kp("Vendas acumuladas",brl(v))+kp("Unidades baixadas",u+" un")+kp("Vendas do dia",brl(c.vendas))+kp("Caixa esperado do dia",brl(c.exp));
+}
+
+let ef="prod";
+const fm=n=>String(n).replace(".",",");
+function rEditar(){
+  document.querySelectorAll("[data-a=ef]").forEach(b=>b.classList.toggle("on",b.dataset.v===ef));
+  const q=norm($("xq").value);
+  if(ef==="prod"){const st=stock();
+    $("xlist").innerHTML=S.products.filter(p=>!q||norm(p.name).includes(q)).map(p=>`<div class="row"><div class="nm"><b>${esc(p.name)}</b><small>${brl(p.price)} · custo ${brl(p.cost)} · estoque ${st[p.id]}</small></div><button class="btn sm" data-a="edp" data-id="${p.id}">Editar</button></div>`).join("")||'<div class="empty">Nada encontrado.</div>';
+  }else{
+    const L=S.moves.map((x,i)=>[x,i]).reverse().filter(([x])=>{const p=pById(x.p);return !q||norm((p?p.name:"")+" "+x.t+" "+(x.n||"")).includes(q)}).slice(0,80);
+    $("xlist").innerHTML=L.map(([x,i])=>{const p=pById(x.p);return `<div class="row"><div class="nm"><b>${p?esc(p.name):esc(x.t)}</b><small>${fmtD(x.d)} · ${x.t}${x.q?" · "+x.q+" un":""} · ${brl(x.v)}${x.n?" · "+esc(x.n):""}</small></div><button class="btn sm" data-a="edm" data-i="${i}">Editar</button></div>`}).join("")||'<div class="empty">Sem movimentos.</div>';
+  }
+}
+function modal(title,fields,onSave,onDel,note){
+  $("modal").innerHTML=`<div class="card" style="max-width:520px;margin:0 auto"><h2>${esc(title)}</h2>${fields.map(f=>`<label class="lbl" for="m-${f.k}">${f.l}</label><input id="m-${f.k}" type="${f.t||"text"}" inputmode="${f.m||"text"}" value="${esc(f.v)}">`).join("")}<div class="grid" style="margin-top:12px"><button class="btn pri" data-a="msave">Salvar</button><button class="btn" data-a="mcancel">Cancelar</button></div>${onDel?'<button class="btn" style="width:100%;margin-top:10px;color:var(--bd)" data-a="mdel">Excluir</button>':""}${note?'<p class="note">'+note+'</p>':""}</div>`;
+  $("modal").classList.remove("hide");modal.s=onSave;modal.d=onDel;modal.u=0;
+}
+const mclose=()=>$("modal").classList.add("hide");
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return}
+  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+  if(a==="inc"){cart[id]=(cart[id]||0)+1;rVendas()}
+  else if(a==="dec"){if(cart[id]>1)cart[id]--;else delete cart[id];rVendas()}
+  else if(a==="clear"){cart={};rVendas()}
+  else if(a==="sell"){
+    const ids=Object.keys(cart);if(!ids.length){toast("Nenhum item na baixa");return}
+    const bt=Date.now(),d=day();ids.forEach(i=>{const p=pById(i);if(p)S.moves.push({b:bt,d,t:"venda",p:i,q:cart[i],v:cart[i]*p.price})});
+    cart={};save();render()}
+  else if(a==="undo"){twoTap(b,()=>{const l=S.moves[S.moves.length-1];if(l){S.moves=S.moves.filter(x=>x.b!==l.b);save();render()}})}
+  else if(a==="pick"){pick=id;const p=pById(id);$("ename").textContent=p.name;$("ecost").value=String(p.cost).replace(".",",");$("eqty").value="";$("ecash").checked=false;$("eform").classList.remove("hide");$("eqty").focus()}
+  else if(a==="entrada"){
+    const p=pById(pick),q=Math.round(num($("eqty").value)),c=num($("ecost").value);
+    if(!p||q<=0){toast("Informe a quantidade");return}
+    S.moves.push({b:Date.now(),d:day(),t:"entrada",p:p.id,q,v:q*c,cash:$("ecash").checked});
+    pick=null;$("eform").classList.add("hide");$("eq").value="";save();render()}
+  else if(a==="ef"){ef=b.dataset.v;rEditar()}
+  else if(a==="edp"){const p=pById(id),cur=stock()[id];
+    modal("Editar produto",[{k:"n",l:"Nome",v:p.name},{k:"p",l:"Preço de venda (R$)",v:fm(p.price),m:"decimal"},{k:"c",l:"Custo (R$)",v:fm(p.cost),m:"decimal"},{k:"s",l:"Estoque atual (un)",v:cur,m:"numeric"}],
+      ()=>{const n=$("m-n").value.trim();if(!n){toast("Informe o nome");return false}
+        p.name=n;p.price=num($("m-p").value);p.cost=num($("m-c").value);const sv=$("m-s").value.trim();if(sv!=="")p.base+=Math.round(num(sv))-cur},
+      ()=>{S.products=S.products.filter(x=>x.id!==id);S.moves=S.moves.filter(x=>x.p!==id);delete S.counts[id];delete cart[id]},
+      "Excluir apaga também todos os movimentos deste produto.")}
+  else if(a==="edm"){const i=+b.dataset.i,x=S.moves[i],p=pById(x.p),f=[{k:"d",l:"Data",v:x.d,t:"date"}];
+    if(x.p)f.push({k:"q",l:"Quantidade (un)",v:x.q,m:"numeric"});
+    f.push({k:"v",l:x.p?"Valor total (R$)":"Valor (R$)",v:fm(x.v),m:"decimal"});
+    if(!x.p)f.push({k:"n",l:"Observação",v:x.n||""});
+    modal("Editar "+x.t+(p?" · "+p.name:""),f,
+      ()=>{const v=num($("m-v").value);if(v<=0){toast("Informe o valor");return false}
+        if(x.p){const q=Math.round(num($("m-q").value));if(q<=0){toast("Quantidade inválida");return false}x.q=q}
+        x.v=v;x.d=$("m-d").value||x.d;if(!x.p)x.n=$("m-n").value.trim()},
+      ()=>{S.moves.splice(i,1)});
+    modal.u=x.p&&x.q?x.v/x.q:0}
+  else if(a==="msave"){if(modal.s&&modal.s()===false)return;mclose();save();render()}
+  else if(a==="mcancel"){mclose()}
+  else if(a==="mdel"){twoTap(b,()=>{modal.d();mclose();save();render()})}
+  else if(a==="cf"){cf=b.dataset.v;rContagem()}
+  else if(a==="rp"){rp=b.dataset.v;rReport()}
+  else if(a==="rcopy"){try{navigator.clipboard.writeText(rtxt).then(()=>toast("Relatório copiado ✓"),()=>toast("Não foi possível copiar"))}catch(x){toast("Não foi possível copiar")}}
+  else if(a==="ok"){const e=stock()[id];S.counts[id]=e;$("i-"+id).value=e;$("d-"+id).innerHTML=diffHtml(pById(id),e,e);persist();toast("Salvo ✓")}
+  else if(a==="zero"){twoTap(b,()=>{S.counts={};save();render()})}
+  else if(a==="caixa"){const v=num($("cv").value);if(v<=0){toast("Informe o valor");return}
+    S.moves.push({b:Date.now(),d:day(),t:$("ck").value,v,n:$("cn").value.trim()});$("cv").value="";$("cn").value="";save();render()}
+  else if(a==="addp"){const n=$("pn").value.trim();if(!n){toast("Informe o nome");return}
+    S.products.push({id:uid(),name:n,price:num($("pp").value),cost:num($("pc").value),base:Math.round(num($("pb").value))});
+    ["pn","pp","pc","pb"].forEach(i=>$(i).value="");save();render()}
+  else if(a==="import"){
+    let add=0,upd=0;$("imp").value.split(/\r?\n/).forEach(l=>{const f=l.split(/[;\t]/);const n=(f[0]||"").trim();if(!n)return;
+      const ex=S.products.find(p=>norm(p.name)===norm(n));
+      if(ex){ex.price=num(f[1]);ex.cost=num(f[2]);upd++}else{S.products.push({id:uid(),name:n,price:num(f[1]),cost:num(f[2]),base:Math.round(num(f[3]))});add++}});
+    $("imp").value="";save();render();toast(add+" novos, "+upd+" atualizados")}
+  else if(a==="bkp"){const t=JSON.stringify(S);$("bkt").value=t;S.lastBackup=Date.now();persist();render();
+    try{navigator.clipboard.writeText(t).then(()=>toast("Backup copiado ✓"),()=>toast("Copie o texto manualmente"))}catch(x){toast("Copie o texto manualmente")}}
+  else if(a==="rest"){twoTap(b,()=>{try{const o=JSON.parse($("bkt").value);if(!Array.isArray(o.products)||!Array.isArray(o.moves))throw 0;S=Object.assign({products:[],moves:[],counts:{},cashActual:{},lastBackup:0},o);cart={};save();render()}catch(x){toast("Backup inválido")}})}
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.id==="vq")rVendas();else if(t.id==="eq")rEntrada();else if(t.id==="cq")rContagem();
+  else if(t.id==="xq")rEditar();
+  else if(t.id==="m-q"){if(modal.u)$("m-v").value=fm(+(Math.round(num(t.value))*modal.u).toFixed(2))}
+  else if(t.classList.contains("qin")){const n=Math.round(num(t.value));if(n>0)cart[t.dataset.id]=n;else delete cart[t.dataset.id];cartBar()}
+  else if(t.classList.contains("cin")){const id=t.dataset.id;if(t.value.trim()==="")delete S.counts[id];else S.counts[id]=Math.round(num(t.value));
+    $("d-"+id).innerHTML=diffHtml(pById(id),stock()[id],S.counts[id]);persist()}
+  else if(t.id==="cact"){if(t.value.trim()==="")delete S.cashActual[day()];else S.cashActual[day()]=num(t.value);persist();cashDiff()}
+});
+$("dt").addEventListener("change",render);
+$("dt").value=today();
+render();
+</script>
+</body>
+</html>
